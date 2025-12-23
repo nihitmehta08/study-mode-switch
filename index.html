@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Study Mode Switch</title>
+  <meta name="description" content="A one-click reset for overwhelmed students. Choose your mode, pick one acceptable action, and stop without guilt." />
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --card:#121826;
+      --card2:#0f1522;
+      --text:#e9eef7;
+      --muted:#a8b3c7;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --btn:#1a2336;
+      --btnHover:#22304a;
+      --good:#d7ffe6;
+      --warn:#fff5cc;
+      --danger:#ffe0e0;
+      --accent:#cde7ff;
+      --ring: rgba(205,231,255,.28);
+    }
+    @media (prefers-color-scheme: light){
+      :root{
+        --bg:#f6f8fc;
+        --card:#ffffff;
+        --card2:#fbfcff;
+        --text:#101828;
+        --muted:#475467;
+        --border:rgba(16,24,40,.12);
+        --shadow: 0 10px 25px rgba(16,24,40,.08);
+        --btn:#eef2ff;
+        --btnHover:#e4e9ff;
+        --accent:#1b5cff;
+        --ring: rgba(27,92,255,.20);
+      }
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(205,231,255,.08), transparent 60%),
+                  radial-gradient(900px 500px at 90% 20%, rgba(255,255,255,.06), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      padding: 28px 14px;
+    }
+    .wrap{width:min(880px, 100%);}
+
+    header{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:18px;
+    }
+    .title{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    h1{
+      margin:0;
+      font-size: clamp(24px, 4vw, 34px);
+      letter-spacing:-0.02em;
+      line-height:1.1;
+    }
+    .sub{
+      margin:0;
+      color:var(--muted);
+      font-size: 14.5px;
+      line-height:1.45;
+      max-width: 62ch;
+    }
+    .tiny{
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 820px){
+      .grid{
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), transparent 40%), var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .modes{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .modeBtn{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      width:100%;
+      text-align:left;
+      padding: 14px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--btn);
+      color: var(--text);
+      font-size: 15.5px;
+      cursor:pointer;
+      transition: transform .04s ease, background .15s ease, border-color .15s ease;
+      outline: none;
+    }
+    .modeBtn:hover{background: var(--btnHover);}
+    .modeBtn:active{transform: translateY(1px);}
+    .modeBtn:focus-visible{box-shadow: 0 0 0 4px var(--ring);}
+    .chev{opacity:.75}
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 10px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.02);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 12.5px;
+      margin: 6px 0 0;
+    }
+
+    .stepTitle{
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: var(--muted);
+      letter-spacing: .01em;
+    }
+
+    .panelTitle{
+      margin:0;
+      font-size: 18px;
+      letter-spacing:-.01em;
+    }
+    .panelSub{
+      margin: 6px 0 12px;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height:1.5;
+    }
+
+    .actions{
+      display:none;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .actions.show{display:grid;}
+
+    .actionBtn{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      width:100%;
+      text-align:left;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card2);
+      color: var(--text);
+      cursor:pointer;
+      transition: background .15s ease, transform .04s ease;
+      outline:none;
+    }
+    .actionBtn:hover{background: rgba(255,255,255,.05);}
+    .actionBtn:active{transform: translateY(1px);}
+    .actionBtn:focus-visible{box-shadow: 0 0 0 4px var(--ring);}
+    .actionTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      font-size: 15px;
+    }
+    .actionMeta{
+      color: var(--muted);
+      font-size: 12.8px;
+      line-height: 1.35;
+    }
+    .tag{
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space:nowrap;
+    }
+
+    .timerBox{
+      display:none;
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .timerBox.show{display:block;}
+
+    .timerRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      flex-wrap:wrap;
+    }
+    .countdown{
+      font-variant-numeric: tabular-nums;
+      font-size: 34px;
+      letter-spacing:-.02em;
+      margin: 0;
+    }
+    .timerHint{
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+      max-width: 60ch;
+    }
+
+    .btnRow{
+      display:flex;
+      gap: 10px;
+      flex-wrap:wrap;
+      margin-top: 10px;
+    }
+    .btn{
+      border: 1px solid var(--border);
+      background: var(--btn);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-size: 14px;
+      transition: background .15s ease, transform .04s ease;
+      outline:none;
+    }
+    .btn:hover{background: var(--btnHover);}
+    .btn:active{transform: translateY(1px);}
+    .btn:focus-visible{box-shadow: 0 0 0 4px var(--ring);}
+
+    .btnPrimary{
+      background: rgba(205,231,255,.12);
+      border-color: rgba(205,231,255,.35);
+    }
+    @media (prefers-color-scheme: light){
+      .btnPrimary{
+        background: rgba(27,92,255,.10);
+        border-color: rgba(27,92,255,.25);
+      }
+    }
+
+    .endCard{
+      display:none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), transparent 55%), var(--card2);
+    }
+    .endCard.show{display:block;}
+    .endHeadline{
+      margin:0;
+      font-size: 18px;
+      letter-spacing:-.01em;
+    }
+    .endText{
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    footer{
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      opacity: .95;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    a{color:inherit;}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Study Mode Switch</h1>
+        <p class="sub">
+          A one-click reset for when your brain won’t cooperate.
+          Pick a mode → pick one acceptable action → a gentle focus window → permission to stop.
+        </p>
+        <div class="pill" id="statusPill">No mode selected yet.</div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:flex-start;">
+        <button class="btn" id="resetAllBtn" title="Reset everything">Reset</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left: Mode selection -->
+      <section class="card" aria-label="Choose your mode">
+        <p class="stepTitle">Step 1</p>
+        <h2 class="panelTitle">What’s true right now?</h2>
+        <p class="panelSub">Pick one. No judgment. This is about containment, not perfection.</p>
+
+        <div class="modes" role="list">
+          <button class="modeBtn" role="listitem" onclick="selectMode('overwhelmed')" aria-label="I'm overwhelmed">
+            <span>I'm overwhelmed</span><span class="chev">›</span>
+          </button>
+          <button class="modeBtn" role="listitem" onclick="selectMode('tired')" aria-label="I'm tired but need to do something">
+            <span>I'm tired but need to do something</span><span class="chev">›</span>
+          </button>
+          <button class="modeBtn" role="listitem" onclick="selectMode('limited')" aria-label="I have limited time">
+            <span>I have limited time</span><span class="chev">›</span>
+          </button>
+          <button class="modeBtn" role="listitem" onclick="selectMode('avoiding')" aria-label="I'm avoiding studying">
+            <span>I'm avoiding studying</span><span class="chev">›</span>
+          </button>
+        </div>
+
+        <footer>
+          Tip: keep this open in a tab. When you feel stuck, click a mode and let the tool decide what “enough” looks like.
+        </footer>
+      </section>
+
+      <!-- Right: Actions + Timer -->
+      <section class="card" aria-label="Your next step">
+        <p class="stepTitle">Step 2</p>
+        <h2 class="panelTitle" id="rightTitle">Pick one acceptable action</h2>
+        <p class="panelSub" id="rightSub">Choose a mode on the left to see 3 options. All options are “enough.”</p>
+
+        <div class="actions" id="actions"></div>
+
+        <div class="timerBox" id="timerBox" aria-live="polite">
+          <p class="stepTitle">Step 3</p>
+          <h3 class="panelTitle" style="margin-bottom:6px;" id="chosenTitle">Focus window</h3>
+          <p class="panelSub" id="chosenSub">Start when you're ready.</p>
+
+          <div class="timerRow">
+            <div>
+              <p class="countdown" id="countdown">00:00</p>
+              <p class="timerHint" id="timerHint">
+                When the timer ends, you’re allowed to stop.
+              </p>
+            </div>
+            <div class="btnRow" aria-label="Timer controls">
+              <button class="btn btnPrimary" id="startPauseBtn">Start</button>
+              <button class="btn" id="skipBtn" title="End early (still counts)">End early</button>
+              <button class="btn" id="changeActionBtn" title="Go back to actions">Change action</button>
+            </div>
+          </div>
+
+          <div class="endCard" id="endCard">
+            <p class="endHeadline" id="endHeadline">✅ You showed up.</p>
+            <p class="endText" id="endText">
+              That counts. You are allowed to stop now — without guilt.
+            </p>
+            <div class="btnRow" style="margin-top:12px;">
+              <button class="btn btnPrimary" id="doneBtn">I'm done for today</button>
+              <button class="btn" id="oneMoreBtn">I'll do one more</button>
+            </div>
+          </div>
+        </div>
+
+        <footer>
+          Keyboard: press <span class="kbd">R</span> to reset. This tool stores nothing.
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // ---- Curated modes & constrained choices (v1) ----
+    const MODES = {
+      overwhelmed: {
+        label: "Overwhelmed",
+        opener: "You're overwhelmed. Let's contain this.",
+        actions: [
+          {
+            title: "Anki — one focused review",
+            minutes: 20,
+            why: "Pick a single deck. No switching. No adding tasks.",
+            permission: "When it ends, you are allowed to stop."
+          },
+          {
+            title: "Rewatch one lecture segment",
+            minutes: 20,
+            why: "One segment only. Your job is to show up, not to finish everything.",
+            permission: "Stopping after this is allowed."
+          },
+          {
+            title: "Organize your next step",
+            minutes: 15,
+            why: "Open notes, label what’s next, and make tomorrow easier. No studying required.",
+            permission: "This counts as real progress."
+          }
+        ]
+      },
+      tired: {
+        label: "Tired",
+        opener: "You're tired. We'll choose something light but real.",
+        actions: [
+          {
+            title: "Passive review (slides/diagrams)",
+            minutes: 15,
+            why: "Scroll and recognize. No pressure to memorize right now.",
+            permission: "This still counts as studying."
+          },
+          {
+            title: "Low-energy Anki (small set)",
+            minutes: 12,
+            why: "Do a tiny set to keep the chain of effort alive.",
+            permission: "Small is enough today."
+          },
+          {
+            title: "Setup for tomorrow",
+            minutes: 10,
+            why: "Open what you’ll study tomorrow and place it ready. That’s all.",
+            permission: "You can stop after setup."
+          }
+        ]
+      },
+      limited: {
+        label: "Limited time",
+        opener: "You have limited time. One clean win.",
+        actions: [
+          {
+            title: "20 cards only (Anki)",
+            minutes: 10,
+            why: "Set a hard limit: 20 cards. Do not add more.",
+            permission: "Do not expand the task."
+          },
+          {
+            title: "One mini-block of practice questions",
+            minutes: 15,
+            why: "A small block is better than none. Review only the main takeaway.",
+            permission: "You are allowed to stop when time ends."
+          },
+          {
+            title: "Review ONE concept summary",
+            minutes: 12,
+            why: "Choose one topic and read a short summary. No deep dive.",
+            permission: "Good enough is the goal."
+          }
+        ]
+      },
+      avoiding: {
+        label: "Avoiding",
+        opener: "You're avoiding. We’ll do the smallest start possible.",
+        actions: [
+          {
+            title: "Start-only: open & begin",
+            minutes: 5,
+            why: "Open your material. Do the first tiny step. That’s it.",
+            permission: "Momentum is optional."
+          },
+          {
+            title: "Five-minute 'warm start' Anki",
+            minutes: 5,
+            why: "Do whatever comes up for five minutes. No judgment.",
+            permission: "Stopping is allowed."
+          },
+          {
+            title: "Remove one obstacle",
+            minutes: 6,
+            why: "Clear your desk, close tabs, set water nearby. Prepare your brain to start.",
+            permission: "Preparation counts."
+          }
+        ]
+      }
+    };
+
+    // ---- State ----
+    let selectedModeKey = null;
+    let selectedAction = null;
+    let remainingSeconds = 0;
+    let timerId = null;
+    let running = false;
+
+    const el = (id) => document.getElementById(id);
+
+    const statusPill = el("statusPill");
+    const rightTitle = el("rightTitle");
+    const rightSub = el("rightSub");
+    const actionsEl = el("actions");
+
+    const timerBox = el("timerBox");
+    const chosenTitle = el("chosenTitle");
+    const chosenSub = el("chosenSub");
+    const countdown = el("countdown");
+    const timerHint = el("timerHint");
+
+    const startPauseBtn = el("startPauseBtn");
+    const skipBtn = el("skipBtn");
+    const changeActionBtn = el("changeActionBtn");
+
+    const endCard = el("endCard");
+    const endHeadline = el("endHeadline");
+    const endText = el("endText");
+    const doneBtn = el("doneBtn");
+    const oneMoreBtn = el("oneMoreBtn");
+    const resetAllBtn = el("resetAllBtn");
+
+    // ---- Helpers ----
+    function formatTime(sec){
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    function stopTimer(){
+      if (timerId) clearInterval(timerId);
+      timerId = null;
+      running = false;
+      startPauseBtn.textContent = "Start";
+    }
+
+    function showEndCard(){
+      stopTimer();
+      endCard.classList.add("show");
+      // gentle language
+      endHeadline.textContent = "✅ You showed up.";
+      endText.textContent = (selectedAction?.permission || "That counts. You are allowed to stop now — without guilt.");
+    }
+
+    function hideEndCard(){
+      endCard.classList.remove("show");
+    }
+
+    function tick(){
+      if (!running) return;
+      if (remainingSeconds <= 0){
+        remainingSeconds = 0;
+        countdown.textContent = formatTime(remainingSeconds);
+        showEndCard();
+        return;
+      }
+      remainingSeconds -= 1;
+      countdown.textContent = formatTime(remainingSeconds);
+    }
+
+    function startTimer(){
+      if (!selectedAction) return;
+      hideEndCard();
+
+      if (!timerId){
+        timerId = setInterval(tick, 1000);
+      }
+      running = true;
+      startPauseBtn.textContent = "Pause";
+    }
+
+    function pauseTimer(){
+      running = false;
+      startPauseBtn.textContent = "Start";
+    }
+
+    function renderActions(modeKey){
+      const mode = MODES[modeKey];
+      actionsEl.innerHTML = "";
+      mode.actions.forEach((a, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "actionBtn";
+        btn.type = "button";
+        btn.setAttribute("aria-label", `Choose action: ${a.title}`);
+        btn.innerHTML = `
+          <div class="actionTop">
+            <span>${a.title}</span>
+            <span class="tag">${a.minutes} min</span>
+          </div>
+          <div class="actionMeta">${a.why}</div>
+        `;
+        btn.onclick = () => chooseAction(modeKey, idx);
+        actionsEl.appendChild(btn);
+      });
+      actionsEl.classList.add("show");
+    }
+
+    function selectMode(modeKey){
+      selectedModeKey = modeKey;
+      selectedAction = null;
+      stopTimer();
+      hideEndCard();
+
+      const mode = MODES[modeKey];
+      statusPill.textContent = `Mode: ${mode.label} — ${mode.opener}`;
+      rightTitle.textContent = "Pick one acceptable action";
+      rightSub.textContent = "Choose one. All options are enough. The goal is containment, not perfection.";
+      renderActions(modeKey);
+
+      timerBox.classList.remove("show");
+      countdown.textContent = "00:00";
+    }
+
+    function chooseAction(modeKey, actionIdx){
+      selectedModeKey = modeKey;
+      selectedAction = MODES[modeKey].actions[actionIdx];
+
+      stopTimer();
+      hideEndCard();
+
+      remainingSeconds = selectedAction.minutes * 60;
+      countdown.textContent = formatTime(remainingSeconds);
+
+      timerBox.classList.add("show");
+      chosenTitle.textContent = "Focus window";
+      chosenSub.textContent = `Selected: ${selectedAction.title} (${selectedAction.minutes} min). Start when you're ready.`;
+      timerHint.textContent = selectedAction.permission || "When the timer ends, you’re allowed to stop.";
+
+      // Nudge: default button says Start
+      startPauseBtn.textContent = "Start";
+      running = false;
+
+      // scroll gently to timer on mobile
+      timerBox.scrollIntoView({behavior: "smooth", block: "start"});
+    }
+
+    // ---- Controls ----
+    startPauseBtn.addEventListener("click", () => {
+      if (!selectedAction) return;
+      if (endCard.classList.contains("show")) {
+        // If they click start after completion, treat as "one more"
+        hideEndCard();
+        remainingSeconds = selectedAction.minutes * 60;
+        countdown.textContent = formatTime(remainingSeconds);
+        startTimer();
+        return;
+      }
+      if (!running) startTimer();
+      else pauseTimer();
+    });
+
+    skipBtn.addEventListener("click", () => {
+      if (!selectedAction) return;
+      // End early still counts
+      remainingSeconds = 0;
+      countdown.textContent = formatTime(remainingSeconds);
+      showEndCard();
+    });
+
+    changeActionBtn.addEventListener("click", () => {
+      if (!selectedModeKey) return;
+      stopTimer();
+      hideEndCard();
+      timerBox.classList.remove("show");
+      renderActions(selectedModeKey);
+      actionsEl.scrollIntoView({behavior:"smooth", block:"start"});
+    });
+
+    doneBtn.addEventListener("click", () => {
+      // Done means reset timer state but keep mode available
+      stopTimer();
+      statusPill.textContent = "✅ Done for today. You’re allowed to stop now.";
+      // soft reset selection
+      selectedAction = null;
+      timerBox.classList.remove("show");
+    });
+
+    oneMoreBtn.addEventListener("click", () => {
+      if (!selectedAction) return;
+      hideEndCard();
+      remainingSeconds = selectedAction.minutes * 60;
+      countdown.textContent = formatTime(remainingSeconds);
+      startTimer();
+    });
+
+    function resetAll(){
+      stopTimer();
+      selectedModeKey = null;
+      selectedAction = null;
+      remainingSeconds = 0;
+      running = false;
+
+      statusPill.textContent = "No mode selected yet.";
+      rightTitle.textContent = "Pick one acceptable action";
+      rightSub.textContent = "Choose a mode on the left to see 3 options. All options are “enough.”";
+      actionsEl.innerHTML = "";
+      actionsEl.classList.remove("show");
+      timerBox.classList.remove("show");
+      hideEndCard();
+      countdown.textContent = "00:00";
+    }
+
+    resetAllBtn.addEventListener("click", resetAll);
+
+    // Keyboard shortcut: R to reset
+    document.addEventListener("keydown", (e) => {
+      const key = (e.key || "").toLowerCase();
+      if (key === "r") resetAll();
+    });
+
+    // Start with a calm default state
+    resetAll();
+  </script>
+</body>
+</html>
